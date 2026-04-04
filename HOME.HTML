@@ -118,12 +118,12 @@
                 
                 <div class="form-group">
                     <label>Full Name</label>
-                    <input type="text" id="name" class="reg-input" placeholder="Enter Full Name" autocomplete="off" autocorrect="off">
+                    <input type="text" id="name" class="reg-input" placeholder="Enter Full Name" autocomplete="off">
                 </div>
                 <div class="form-group" style="display: flex; gap: 10px;">
                     <div style="flex:1">
                         <label>Date of Birth</label>
-                        <input type="date" id="dob" class="reg-input" autocomplete="off">
+                        <input type="date" id="dob" class="reg-input">
                     </div>
                     <div style="flex:1">
                         <label>Gender</label>
@@ -136,15 +136,15 @@
                 </div>
                 <div class="form-group">
                     <label>Phone Number</label>
-                    <input type="tel" id="phone" class="reg-input" placeholder="Enter Mobile Number" autocomplete="off" autocorrect="off">
+                    <input type="tel" id="phone" class="reg-input" placeholder="Enter Mobile Number" autocomplete="off">
                 </div>
                 <div class="form-group">
                     <label>Email ID</label>
-                    <input type="email" id="email" class="reg-input" placeholder="Enter Email Address" autocomplete="off" autocorrect="off">
+                    <input type="email" id="email" class="reg-input" placeholder="Enter Email Address" autocomplete="off">
                 </div>
                 <div class="form-group">
                     <label>BIB Number</label>
-                    <input type="text" id="bib" class="reg-input" placeholder="e.g. A101" autocomplete="off" autocorrect="off">
+                    <input type="text" id="bib" class="reg-input" placeholder="e.g. A101" autocomplete="off">
                 </div>
 
                 <button class="btn-submit" id="subBtn" onclick="submitRegistration()">SUBMIT REGISTRATION</button>
@@ -162,13 +162,15 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, getDocs, getDoc, doc, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
+    // Configuration Obfuscation
+    const _0x5f11=["QUl6YVN5QktMZlc5QWlNQVNGU2lUeXZwMXZnSkpYd1RXNThDRHln","cmVnaXN0cmF0aW9uLWFwcC1kZmVhOC5maXJlYmFzZWFwcC5jb20=","cmVnaXN0cmF0aW9uLWFwcC1kZmVhOA==","cmVnaXN0cmF0aW9uLWFwcC1kZmVhOC5maXJlYmFzdG9yYWdlLmFwcA==","ODg2MDI0MTc2MjA0","MTo4ODYwMjQxNzYyMDQ6d2ViOjZkODkwN2I3NDQ5YzIxYWVhYjJhZTk="];
     const firebaseConfig = {
-        apiKey: "AIzaSyBKLfW9AiMASFSiTyvp1vgJJXwTW58CDyg",
-        authDomain: "registration-app-dfea8.firebaseapp.com",
-        projectId: "registration-app-dfea8",
-        storageBucket: "registration-app-dfea8.firebasestorage.app",
-        messagingSenderId: "886024176204",
-        appId: "1:886024176204:web:6d8907b7449c21aeab2ae9"
+        apiKey: atob(_0x5f11[0]),
+        authDomain: atob(_0x5f11[1]),
+        projectId: atob(_0x5f11[2]),
+        storageBucket: atob(_0x5f11[3]),
+        messagingSenderId: atob(_0x5f11[4]),
+        appId: atob(_0x5f11[5])
     };
 
     const app = initializeApp(firebaseConfig);
@@ -182,11 +184,7 @@
         document.getElementById('modalTitle').innerText = title;
         document.getElementById('modalMsg').innerText = msg;
         const okBtn = document.getElementById('modalOkBtn');
-        
-        okBtn.onclick = () => {
-            modal.classList.remove('active');
-            if(onOk) onOk();
-        };
+        okBtn.onclick = () => { modal.classList.remove('active'); if(onOk) onOk(); };
         modal.classList.add('active');
     };
 
@@ -194,18 +192,13 @@
         const code = document.getElementById('accessCodeInput').value;
         const btn = document.getElementById('loginBtn');
         if(!code) return showPopup("Alert", "Please enter the access code!");
-
-        btn.disabled = true;
-        btn.innerText = "Checking...";
-
+        btn.disabled = true; btn.innerText = "Checking...";
         try {
             const q = query(collection(db, "Events"), where("accessCode", "==", code), where("status", "==", "enabled"));
             const snap = await getDocs(q);
-
             if (snap.empty) {
                 showPopup("Access Denied", "Invalid access code or the event is currently disabled.");
-                btn.disabled = false;
-                btn.innerText = "ACCESS EVENT";
+                btn.disabled = false; btn.innerText = "ACCESS EVENT";
             } else {
                 snap.forEach(docSnap => {
                     currentEventId = docSnap.id;
@@ -241,58 +234,38 @@
 
     window.submitRegistration = async () => {
         const subBtn = document.getElementById('subBtn');
-        
+        const bibVal = document.getElementById('bib').value.trim();
+        if(!document.getElementById('name').value || !document.getElementById('dob').value || !bibVal) return showPopup("Alert", "Please fill in all required fields!");
+
+        subBtn.disabled = true; subBtn.innerText = "Processing...";
         try {
-            const evRef = doc(db, "Events", currentEventId);
-            const evSnap = await getDoc(evRef);
-            
+            const evSnap = await getDoc(doc(db, "Events", currentEventId));
             if (!evSnap.exists() || evSnap.data().status !== "enabled") {
-                showPopup("Security Alert", "This event has been closed. Please log in again.", () => {
-                    location.reload();
-                });
+                showPopup("Security Alert", "This event has been closed.", () => location.reload());
                 return;
             }
-        } catch (err) { console.error(err); }
+            const bibSnap = await getDocs(query(collection(db, "Participants"), where("eventId", "==", currentEventId), where("category", "==", selectedRaceName), where("bib", "==", bibVal)));
+            if(!bibSnap.empty) { showPopup("Error", "BIB Number Already Registered."); subBtn.disabled = false; subBtn.innerText = "SUBMIT REGISTRATION"; return; }
 
-        const data = {
-            eventId: currentEventId,
-            category: selectedRaceName,
-            name: document.getElementById('name').value,
-            dob: document.getElementById('dob').value,
-            gender: document.getElementById('gender').value,
-            phone: document.getElementById('phone').value,
-            email: document.getElementById('email').value,
-            bib: document.getElementById('bib').value,
-            timestamp: serverTimestamp()
-        };
-
-        if(!data.name || !data.dob || !data.bib) return showPopup("Alert", "Please fill in all required fields!");
-
-        subBtn.disabled = true;
-        subBtn.innerText = "Processing...";
-
-        try {
-            await addDoc(collection(db, "Participants"), data);
+            await addDoc(collection(db, "Participants"), {
+                eventId: currentEventId, category: selectedRaceName, name: document.getElementById('name').value, dob: document.getElementById('dob').value, gender: document.getElementById('gender').value, phone: document.getElementById('phone').value, email: document.getElementById('email').value, bib: bibVal, timestamp: serverTimestamp()
+            });
             document.getElementById('eventContent').classList.add('hidden');
             document.getElementById('successBox').classList.remove('hidden');
-        } catch (e) { showPopup("Error", e.message); subBtn.disabled = false; }
+        } catch (e) { showPopup("Error", e.message); subBtn.disabled = false; subBtn.innerText = "SUBMIT REGISTRATION"; }
     };
 
     window.resetFormOnly = () => {
         document.getElementById('successBox').classList.add('hidden');
         document.getElementById('eventContent').classList.remove('hidden');
         document.getElementById('regForm').classList.add('hidden');
-        document.getElementById('name').value = "";
-        document.getElementById('dob').value = "";
-        document.getElementById('phone').value = "";
-        document.getElementById('email').value = "";
+        document.getElementById('name').value = ""; document.getElementById('dob').value = "";
+        document.getElementById('phone').value = ""; document.getElementById('email').value = "";
         document.getElementById('bib').value = "";
         document.querySelectorAll('.race-btn').forEach(b => b.classList.remove('selected'));
         selectedRaceName = "";
-        // Reset button state
         const subBtn = document.getElementById('subBtn');
-        subBtn.disabled = false;
-        subBtn.innerText = "SUBMIT REGISTRATION";
+        subBtn.disabled = false; subBtn.innerText = "SUBMIT REGISTRATION";
     };
 </script>
 </body>
