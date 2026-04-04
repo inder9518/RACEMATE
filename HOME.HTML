@@ -197,7 +197,7 @@
     window.verifyAccess = async () => {
         const code = document.getElementById('accessCodeInput').value;
         const btn = document.getElementById('loginBtn');
-        if(!code) return showPopup("Alert", "Kripya code daalein!");
+        if(!code) return showPopup("Alert", "Please Fill Access Code!");
 
         btn.disabled = true;
         btn.innerText = "Checking...";
@@ -261,7 +261,7 @@
             const evRef = doc(db, "Events", currentEventId);
             const evSnap = await getDoc(evRef);
             if (!evSnap.exists() || evSnap.data().status !== "enabled") {
-                showPopup("Security Alert", "Event ab band ho chuka hai. Kripya dubara login karein.", () => {
+                showPopup("Security Alert", "Event Closed. ", () => {
                     location.reload();
                 });
                 return;
@@ -295,6 +295,11 @@
             timestamp: serverTimestamp()
         };
 
+<<<<<<< HEAD
+        if(!data.name || !data.dob || !data.bib) return showPopup("Alert", "Fill All Right Fields");
+
+=======
+>>>>>>> 7c416de776f51ba1dd0432c940fc791145a09ce3
         subBtn.disabled = true;
         subBtn.innerText = "Processing...";
 
